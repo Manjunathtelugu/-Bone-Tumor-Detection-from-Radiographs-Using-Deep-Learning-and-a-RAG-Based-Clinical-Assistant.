@@ -13,7 +13,7 @@ import cv2
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score 
 import imutils
-from keras.utils.np_utils import to_categorical
+from tensorflow.keras.utils import to_categorical
 from keras.callbacks import EarlyStopping
 from keras.layers import  MaxPooling2D
 from keras.layers import Dense, Dropout, Activation, Flatten, Input
@@ -26,7 +26,12 @@ import pickle
 from sklearn import metrics
 import ftplib
 from sklearn import svm
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 from tkinter import ttk
+import threading
+import urllib.request
+import urllib.error
 
 main = tkinter.Tk()
 main.title("Identifying Bone Tumor using X-Ray Images") #designing main screen
@@ -34,6 +39,7 @@ main.geometry("1300x1200")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, 'Model')
+KNOWLEDGE_PATH = os.path.join(BASE_DIR, 'bone_tumor_knowledge.txt')
 
 filename = ''
 accuracy = 0
@@ -353,31 +359,38 @@ def tumorClassification():
     if classifier is None:
         messagebox.showwarning('CNN Model Required', 'Run Trained CNN Bone Tumor Detection Model first.')
         return
-    image_path = filedialog.askopenfilename(initialdir="testImages")
+    image_path = filedialog.askopenfilename(initialdir=os.path.join(BASE_DIR, 'testImages'))
     if not image_path:
         return
-    img = cv2.imread(image_path, 0)
+    img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        messagebox.showwarning('Image Error', 'Unable to load the selected image.')
+        return
     img = cv2.resize(img, (128, 128))
-    im2arr = np.array(img)
-    im2arr = im2arr.reshape(1, 128, 128, 1)
-    XX = np.asarray(im2arr)
+    img_rgb = prepare_rgb_images(img[..., None]).astype('float32') / 255.0
+    XX = np.asarray(img_rgb).reshape(1, 128, 128, 3)
 
     predicts = classifier.predict(XX)
-    print(predicts)
     cls = int(np.argmax(predicts))
-    print(cls)
     label = class_labels[cls] if cls < len(class_labels) else 'Unknown'
-    if 'no' in label.lower() or 'normal' in label.lower():
+    is_negative = 'no' in label.lower() or 'normal' in label.lower()
+    result_text = 'No tumor detected' if is_negative else 'Tumor detected'
+    text.insert(END, f'\nClassification result: {result_text} (class: {label})\n')
+    text.insert(END, 'This model output is for educational demonstration only and is not a medical diagnosis.\n')
+    if not is_negative:
+        text.insert(END, 'Showing the classified X-ray, tumor segmentation mask, and edge-detection image.\n')
+    text.see(END)
+    if is_negative:
         img = cv2.imread(image_path)
         img = cv2.resize(img, (800, 500))
-        cv2.putText(img, 'Classification Result : ' + label, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
+        cv2.putText(img, result_text + ' : ' + label, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
         cv2.imshow('Classification Result : ' + label, img)
         cv2.waitKey(0)
     else:
         segmented_image, edge_image = tumorSegmentation(image_path)
         img = cv2.imread(image_path)
         img = cv2.resize(img, (800, 500))
-        cv2.putText(img, 'Classification Result : ' + label, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
+        cv2.putText(img, result_text + ' : ' + label, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
         cv2.imshow('Classification Result : ' + label, img)
         cv2.imshow("Tumor Segmented Image", segmented_image)
         cv2.imshow("Edge Detected Image", edge_image)
@@ -415,12 +428,116 @@ def accgraph():
     bars = tuple(comparison_results.keys())
     height = [comparison_results[name] for name in bars]
     y_pos = np.arange(len(bars))
-    plt.bar(y_pos, height)
+    colors = ['#4C78A8', '#F58518', '#54A24B', '#E45756', '#B279A2']
+    plt.bar(y_pos, height, color=colors[:len(bars)])
     plt.xticks(y_pos, bars)
     plt.xlabel("Algorithm Names")
     plt.ylabel("Accuracy")
     plt.title("Accuracy Comparison Graph")
     plt.show()
+
+
+def load_rag_documents():
+    """Load local knowledge and project notes as retrieval chunks."""
+    documents = []
+    if os.path.isfile(KNOWLEDGE_PATH):
+        with open(KNOWLEDGE_PATH, 'r', encoding='utf-8') as knowledge_file:
+            documents.extend(
+                chunk.strip() for chunk in knowledge_file.read().split('\n\n')
+                if chunk.strip()
+            )
+    documents.extend([
+        'Project workflow: select a dataset folder containing one subfolder per class, use Dataset Preprocessing to load grayscale images resized to 128 by 128, then train a model. The application includes SVM, CNN, ResNet50, EfficientNet, and MobileNetV2 options.',
+        'Project classification: the trained classifier predicts one of the dataset folder labels. The segmentation display uses a separately saved segmentation model. Dataset labels and trained model files are stored in the Model folder.',
+        'Project limitations: reported training accuracy is not a clinical validation result. The model is a student project and must not be used to diagnose, rule out, or decide treatment for cancer. A qualified radiologist or clinician must interpret medical images.'
+    ])
+    return documents
+
+
+def retrieve_rag_context(question, documents, limit=3):
+    if not documents:
+        return []
+    vectorizer = TfidfVectorizer(stop_words='english', ngram_range=(1, 2))
+    matrix = vectorizer.fit_transform(documents + [question])
+    scores = cosine_similarity(matrix[-1], matrix[:-1]).ravel()
+    best = np.argsort(scores)[::-1][:limit]
+    return [documents[index] for index in best if scores[index] > 0]
+
+
+def generate_rag_answer(question, context):
+    """Generate an answer with a configured OpenAI-compatible chat endpoint."""
+    api_key = os.environ.get('OPENAI_API_KEY')
+    if not api_key:
+        return ('I found these relevant notes, but no language model is configured to '
+                'write a generated answer. Set OPENAI_API_KEY (and optionally '
+                'OPENAI_BASE_URL / OPENAI_MODEL) to enable generation.\n\n' +
+                '\n\n'.join(context))
+
+    base_url = os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
+    model_name = os.environ.get('OPENAI_MODEL', 'gpt-4o-mini')
+    payload = {
+        'model': model_name,
+        'temperature': 0.2,
+        'messages': [
+            {'role': 'system', 'content': (
+                'Answer using only the supplied retrieved context. If it does not '
+                'contain the answer, say so. This is an educational bone tumor '
+                'project, not a medical diagnostic tool. Do not diagnose or '
+                'recommend treatment; advise consultation with a qualified clinician.'
+            )},
+            {'role': 'user', 'content': 'Retrieved context:\n' + '\n\n'.join(context) +
+             '\n\nQuestion: ' + question}
+        ]
+    }
+    request = urllib.request.Request(
+        base_url + '/chat/completions',
+        data=json.dumps(payload).encode('utf-8'),
+        headers={'Authorization': 'Bearer ' + api_key, 'Content-Type': 'application/json'},
+        method='POST'
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        result = json.loads(response.read().decode('utf-8'))
+    return result['choices'][0]['message']['content'].strip()
+
+
+def submit_chat_question(event=None):
+    question = chat_input.get().strip()
+    if not question:
+        return
+    chat_input.delete(0, END)
+    chat_history.config(state=NORMAL)
+    chat_history.insert(END, 'You: ' + question + '\n\n')
+    chat_history.insert(END, 'Assistant: Searching local knowledge for: ' + question + '\n\n')
+    chat_history.see(END)
+    chat_history.config(state=DISABLED)
+    threading.Thread(target=answer_chat_question, args=(question,), daemon=True).start()
+
+
+def answer_chat_question(question):
+    try:
+        context = retrieve_rag_context(question, load_rag_documents())
+        if not context:
+            answer = 'I could not find relevant information in the local knowledge base.'
+        else:
+            answer = generate_rag_answer(question, context)
+    except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as error:
+        answer = 'Chat request failed: ' + str(error)
+    except Exception as error:
+        answer = 'Chat request failed: ' + str(error)
+    main.after(0, show_chat_answer, answer)
+
+
+def show_chat_answer(answer):
+    chat_history.config(state=NORMAL)
+    # Replace the temporary status line with the completed response.
+    status = 'Assistant: Searching local knowledge for: '
+    start = chat_history.search(status, '1.0', backwards=True, stopindex='1.0')
+    if start:
+        line_end = chat_history.index(f'{start} lineend + 1c')
+        chat_history.delete(start, line_end)
+    chat_history.insert(END, 'Assistant: ' + answer + '\n\n')
+    chat_history.see(END)
+    chat_history.config(state=DISABLED)
 
 font = ('times', 16, 'bold')
 title = Label(main, text='Identifying Bone Tumor using X-Ray Images')
@@ -479,4 +596,19 @@ graphButton.place(x=430,y=700)
 graphButton.config(font=font1)
 
 main.config(bg='turquoise')
+# RAG chat is placed in the unused right side of the existing application.
+chat_frame = LabelFrame(main, text='Bone Tumor RAG Chatbot', bg='turquoise', font=('times', 12, 'bold'))
+chat_frame.place(x=945, y=120, width=330, height=400)
+chat_frame.pack_propagate(False)
+chat_history = Text(chat_frame, wrap=WORD, state=DISABLED, font=('Arial', 10), height=10)
+chat_history.pack(fill=BOTH, expand=True, padx=6, pady=6)
+chat_input = Entry(chat_frame, font=('Arial', 10))
+chat_input.pack(fill=tkinter.X, padx=6, pady=0)
+chat_input.bind('<Return>', submit_chat_question)
+chat_send = Button(chat_frame, text='Ask', command=submit_chat_question, font=('Arial', 10, 'bold'))
+chat_send.pack(anchor=E, padx=6, pady=0)
+chat_history.config(state=NORMAL)
+chat_history.insert(END, 'Ask about the project workflow or bone tumor basics.\n\n')
+chat_history.insert(END, 'Medical note: this chatbot and classifier are educational, not diagnostic tools.\n\n')
+chat_history.config(state=DISABLED)
 main.mainloop()

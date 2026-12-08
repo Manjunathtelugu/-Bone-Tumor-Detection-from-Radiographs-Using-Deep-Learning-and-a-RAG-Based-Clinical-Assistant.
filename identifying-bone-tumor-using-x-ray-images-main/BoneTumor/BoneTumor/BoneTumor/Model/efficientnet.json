@@ -1,7 +1,7 @@
 {
   "class_name": "Functional",
   "config": {
-    "name": "model_10",
+    "name": "model_3",
     "layers": [
       {
         "class_name": "InputLayer",
@@ -15,9 +15,9 @@
           "dtype": "float32",
           "sparse": false,
           "ragged": false,
-          "name": "input_22"
+          "name": "input_8"
         },
-        "name": "input_22",
+        "name": "input_8",
         "inbound_nodes": []
       },
       {
@@ -37,25 +37,25 @@
                 "dtype": "float32",
                 "sparse": false,
                 "ragged": false,
-                "name": "input_21"
+                "name": "input_7"
               },
-              "name": "input_21",
+              "name": "input_7",
               "inbound_nodes": []
             },
             {
               "class_name": "Rescaling",
               "config": {
-                "name": "rescaling_8",
+                "name": "rescaling_2",
                 "trainable": false,
                 "dtype": "float32",
                 "scale": 0.00392156862745098,
                 "offset": 0.0
               },
-              "name": "rescaling_8",
+              "name": "rescaling_2",
               "inbound_nodes": [
                 [
                   [
-                    "input_21",
+                    "input_7",
                     0,
                     0,
                     {}
@@ -66,7 +66,7 @@
             {
               "class_name": "Normalization",
               "config": {
-                "name": "normalization_4",
+                "name": "normalization_1",
                 "trainable": false,
                 "dtype": "float32",
                 "axis": [
@@ -75,11 +75,11 @@
                 "mean": null,
                 "variance": null
               },
-              "name": "normalization_4",
+              "name": "normalization_1",
               "inbound_nodes": [
                 [
                   [
-                    "rescaling_8",
+                    "rescaling_2",
                     0,
                     0,
                     {}
@@ -90,7 +90,7 @@
             {
               "class_name": "Rescaling",
               "config": {
-                "name": "rescaling_9",
+                "name": "rescaling_3",
                 "trainable": false,
                 "dtype": "float32",
                 "scale": [
@@ -100,11 +100,11 @@
                 ],
                 "offset": 0.0
               },
-              "name": "rescaling_9",
+              "name": "rescaling_3",
               "inbound_nodes": [
                 [
                   [
-                    "normalization_4",
+                    "normalization_1",
                     0,
                     0,
                     {}
@@ -134,7 +134,7 @@
               "inbound_nodes": [
                 [
                   [
-                    "rescaling_9",
+                    "rescaling_3",
                     0,
                     0,
                     {}
@@ -9243,7 +9243,7 @@
           ],
           "input_layers": [
             [
-              "input_21",
+              "input_7",
               0,
               0
             ]
@@ -9260,7 +9260,7 @@
         "inbound_nodes": [
           [
             [
-              "input_22",
+              "input_8",
               0,
               0,
               {}
@@ -9271,7 +9271,7 @@
       {
         "class_name": "Dense",
         "config": {
-          "name": "dense_20",
+          "name": "dense_6",
           "trainable": true,
           "dtype": "float32",
           "units": 256,
@@ -9293,7 +9293,7 @@
           "kernel_constraint": null,
           "bias_constraint": null
         },
-        "name": "dense_20",
+        "name": "dense_6",
         "inbound_nodes": [
           [
             [
@@ -9308,7 +9308,7 @@
       {
         "class_name": "Dense",
         "config": {
-          "name": "dense_21",
+          "name": "dense_7",
           "trainable": true,
           "dtype": "float32",
           "units": 2,
@@ -9330,11 +9330,11 @@
           "kernel_constraint": null,
           "bias_constraint": null
         },
-        "name": "dense_21",
+        "name": "dense_7",
         "inbound_nodes": [
           [
             [
-              "dense_20",
+              "dense_6",
               0,
               0,
               {}
@@ -9345,14 +9345,14 @@
     ],
     "input_layers": [
       [
-        "input_22",
+        "input_8",
         0,
         0
       ]
     ],
     "output_layers": [
       [
-        "dense_21",
+        "dense_7",
         0,
         0
       ]

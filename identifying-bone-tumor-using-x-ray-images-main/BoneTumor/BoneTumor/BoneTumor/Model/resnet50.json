@@ -1,7 +1,7 @@
 {
   "class_name": "Functional",
   "config": {
-    "name": "model_19",
+    "name": "model_1",
     "layers": [
       {
         "class_name": "InputLayer",
@@ -15,9 +15,9 @@
           "dtype": "float32",
           "sparse": false,
           "ragged": false,
-          "name": "input_40"
+          "name": "input_4"
         },
-        "name": "input_40",
+        "name": "input_4",
         "inbound_nodes": []
       },
       {
@@ -37,9 +37,9 @@
                 "dtype": "float32",
                 "sparse": false,
                 "ragged": false,
-                "name": "input_39"
+                "name": "input_3"
               },
-              "name": "input_39",
+              "name": "input_3",
               "inbound_nodes": []
             },
             {
@@ -64,7 +64,7 @@
               "inbound_nodes": [
                 [
                   [
-                    "input_39",
+                    "input_3",
                     0,
                     0,
                     {}
@@ -6729,7 +6729,7 @@
           ],
           "input_layers": [
             [
-              "input_39",
+              "input_3",
               0,
               0
             ]
@@ -6746,7 +6746,7 @@
         "inbound_nodes": [
           [
             [
-              "input_40",
+              "input_4",
               0,
               0,
               {}
@@ -6757,7 +6757,7 @@
       {
         "class_name": "Dense",
         "config": {
-          "name": "dense_38",
+          "name": "dense_2",
           "trainable": true,
           "dtype": "float32",
           "units": 256,
@@ -6779,7 +6779,7 @@
           "kernel_constraint": null,
           "bias_constraint": null
         },
-        "name": "dense_38",
+        "name": "dense_2",
         "inbound_nodes": [
           [
             [
@@ -6794,7 +6794,7 @@
       {
         "class_name": "Dense",
         "config": {
-          "name": "dense_39",
+          "name": "dense_3",
           "trainable": true,
           "dtype": "float32",
           "units": 2,
@@ -6816,11 +6816,11 @@
           "kernel_constraint": null,
           "bias_constraint": null
         },
-        "name": "dense_39",
+        "name": "dense_3",
         "inbound_nodes": [
           [
             [
-              "dense_38",
+              "dense_2",
               0,
               0,
               {}
@@ -6831,14 +6831,14 @@
     ],
     "input_layers": [
       [
-        "input_40",
+        "input_4",
         0,
         0
       ]
     ],
     "output_layers": [
       [
-        "dense_39",
+        "dense_3",
         0,
         0
       ]

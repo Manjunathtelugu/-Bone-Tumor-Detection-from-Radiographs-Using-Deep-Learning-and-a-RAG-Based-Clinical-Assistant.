@@ -1,7 +1,7 @@
 {
   "class_name": "Functional",
   "config": {
-    "name": "model_17",
+    "name": "model_4",
     "layers": [
       {
         "class_name": "InputLayer",
@@ -15,9 +15,9 @@
           "dtype": "float32",
           "sparse": false,
           "ragged": false,
-          "name": "input_36"
+          "name": "input_10"
         },
-        "name": "input_36",
+        "name": "input_10",
         "inbound_nodes": []
       },
       {
@@ -37,9 +37,9 @@
                 "dtype": "float32",
                 "sparse": false,
                 "ragged": false,
-                "name": "input_35"
+                "name": "input_9"
               },
-              "name": "input_35",
+              "name": "input_9",
               "inbound_nodes": []
             },
             {
@@ -86,7 +86,7 @@
               "inbound_nodes": [
                 [
                   [
-                    "input_35",
+                    "input_9",
                     0,
                     0,
                     {}
@@ -6281,13 +6281,13 @@
             {
               "class_name": "GlobalAveragePooling2D",
               "config": {
-                "name": "global_average_pooling2d_9",
+                "name": "global_average_pooling2d",
                 "trainable": false,
                 "dtype": "float32",
                 "data_format": "channels_last",
                 "keepdims": false
               },
-              "name": "global_average_pooling2d_9",
+              "name": "global_average_pooling2d",
               "inbound_nodes": [
                 [
                   [
@@ -6302,14 +6302,14 @@
           ],
           "input_layers": [
             [
-              "input_35",
+              "input_9",
               0,
               0
             ]
           ],
           "output_layers": [
             [
-              "global_average_pooling2d_9",
+              "global_average_pooling2d",
               0,
               0
             ]
@@ -6319,7 +6319,7 @@
         "inbound_nodes": [
           [
             [
-              "input_36",
+              "input_10",
               0,
               0,
               {}
@@ -6330,7 +6330,7 @@
       {
         "class_name": "Dense",
         "config": {
-          "name": "dense_34",
+          "name": "dense_8",
           "trainable": true,
           "dtype": "float32",
           "units": 256,
@@ -6352,7 +6352,7 @@
           "kernel_constraint": null,
           "bias_constraint": null
         },
-        "name": "dense_34",
+        "name": "dense_8",
         "inbound_nodes": [
           [
             [
@@ -6367,7 +6367,7 @@
       {
         "class_name": "Dense",
         "config": {
-          "name": "dense_35",
+          "name": "dense_9",
           "trainable": true,
           "dtype": "float32",
           "units": 2,
@@ -6389,11 +6389,11 @@
           "kernel_constraint": null,
           "bias_constraint": null
         },
-        "name": "dense_35",
+        "name": "dense_9",
         "inbound_nodes": [
           [
             [
-              "dense_34",
+              "dense_8",
               0,
               0,
               {}
@@ -6404,14 +6404,14 @@
     ],
     "input_layers": [
       [
-        "input_36",
+        "input_10",
         0,
         0
       ]
     ],
     "output_layers": [
       [
-        "dense_35",
+        "dense_9",
         0,
         0
       ]

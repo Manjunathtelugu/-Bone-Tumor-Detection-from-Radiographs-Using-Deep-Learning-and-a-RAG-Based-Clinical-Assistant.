@@ -1,0 +1,11 @@
+﻿Bone tumors are abnormal growths of cells in or around bone. They may be benign (non-cancerous) or malignant (cancerous). Imaging findings alone do not establish a diagnosis; clinicians consider symptoms, imaging, and sometimes biopsy or other tests.
+
+Primary bone cancers include osteosarcoma, chondrosarcoma, and Ewing sarcoma. Many bone lesions are not cancer. Only a qualified medical team can determine what a finding means for an individual.
+
+Evaluation of a suspected bone tumor may involve medical history, physical examination, X-ray, MRI or CT, and sometimes biopsy. The appropriate workup depends on the person and the imaging findings. A radiologist and specialist should interpret results.
+
+The bone tumor project is an educational image-classification demonstration. It loads images from class-named folders, preprocesses them as grayscale 128 by 128 images, and can train SVM or neural-network classifiers. Its classification label depends on the dataset labels and is not a medical diagnosis.
+
+In this project, Dataset Preprocessing reads images from each class subfolder and saves arrays and labels in Model. CNN, ResNet50, EfficientNet, and MobileNetV2 buttons train classifiers. The segmentation model is loaded from saved files when the application starts and is used for the segmentation display.
+
+Model accuracy shown by this application is not necessarily measured on an independent clinical test set and does not establish safety, generalization, or clinical performance. Do not use this software to diagnose cancer, exclude cancer, or choose treatment. Contact a qualified clinician for personal medical concerns.
